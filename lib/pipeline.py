@@ -276,9 +276,23 @@ def _save_pipeline_metrics(metrics: ProcessingMetrics) -> None:
     entries.append(metrics.to_dict())
     # Keep last 100 entries for trend analysis
     entries = entries[-100:]
-    PIPELINE_METRICS_FILE.write_text(
-        json.dumps(entries, indent=2), encoding="utf-8",
+    # Atomic write to prevent corruption from concurrent pipeline cycles
+    import tempfile
+    fd, tmp_path = tempfile.mkstemp(
+        prefix=".pipeline_metrics.", suffix=".tmp",
+        dir=str(PIPELINE_METRICS_FILE.parent),
     )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(entries, fh, indent=2)
+            fh.write("\n")
+        os.replace(tmp_path, str(PIPELINE_METRICS_FILE))
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 # ============= Adaptive Batch Sizing =============
