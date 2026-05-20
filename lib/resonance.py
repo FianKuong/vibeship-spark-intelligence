@@ -289,19 +289,19 @@ def _get_next_state(current: ResonanceState) -> Optional[Dict[str, Any]]:
 
 def _points_to_next(total: float, current: ResonanceState) -> Optional[float]:
     """Calculate points needed for next state."""
-    thresholds = {
-        ResonanceState.SPARK: 25,
-        ResonanceState.PULSE: 50,
-        ResonanceState.BLAZE: 75,
-        ResonanceState.RADIANT: 100,
+    # Entry thresholds: the minimum score to enter each state
+    entry_thresholds = {
+        ResonanceState.SPARK: 0,
+        ResonanceState.PULSE: 25,
+        ResonanceState.BLAZE: 50,
+        ResonanceState.RADIANT: 75,
     }
-    target = thresholds[current]
     if current == ResonanceState.RADIANT:
         return None
     
     order = [ResonanceState.SPARK, ResonanceState.PULSE, ResonanceState.BLAZE, ResonanceState.RADIANT]
     idx = order.index(current)
-    next_threshold = thresholds[order[idx + 1]]
+    next_threshold = entry_thresholds[order[idx + 1]]
     
     return round(next_threshold - total, 1)
 
