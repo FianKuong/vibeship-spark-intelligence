@@ -316,9 +316,12 @@ class SparkEvent:
     
     @classmethod
     def from_dict(cls, data: Dict) -> "SparkEvent":
-        """Create from dictionary."""
-        data["event_type"] = EventType(data["event_type"])
-        return cls(**data)
+        """Create from dictionary without mutating the input."""
+        import dataclasses
+        allowed_fields = {f.name for f in dataclasses.fields(cls)}
+        filtered = {k: v for k, v in data.items() if k in allowed_fields}
+        filtered["event_type"] = EventType(filtered["event_type"])
+        return cls(**filtered)
 
 
 def quick_capture(event_type: EventType, session_id: str, data: Dict[str, Any],
