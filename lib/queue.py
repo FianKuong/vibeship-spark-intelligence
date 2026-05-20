@@ -483,8 +483,9 @@ def count_events(use_cache: bool = True) -> int:
         head = _queue_head_bytes()
         with open(EVENTS_FILE, "rb") as f:
             f.seek(head)
-            for _ in f:
-                count += 1
+            for line in f:
+                if line.strip():
+                    count += 1
         _last_count_value = count
         _last_count_value_ts = now
         return count
