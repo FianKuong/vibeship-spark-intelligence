@@ -94,7 +94,8 @@ def _normalize(text: str) -> str:
 
 def _expected_polarity(insight_text: str) -> str:
     t = _normalize(insight_text)
-    if any(w in t for w in ("struggle", "fails", "error", "timeout", "broken")):
+    words = set(t.split())
+    if words & {"struggle", "fails", "error", "timeout", "broken"}:
         return "neg"
     return "pos"
 
@@ -350,9 +351,10 @@ def build_project_predictions(max_age_s: float = 14 * 24 * 3600) -> int:
 
 def _outcome_polarity(text: str) -> Optional[str]:
     t = _normalize(text)
-    if any(w in t for w in POSITIVE_OUTCOME):
+    words = set(t.split())
+    if words & POSITIVE_OUTCOME:
         return "pos"
-    if any(w in t for w in NEGATIVE_OUTCOME):
+    if words & NEGATIVE_OUTCOME:
         return "neg"
     return None
 
