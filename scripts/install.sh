@@ -108,7 +108,12 @@ fi
 
 # Optional: Install fastembed for embeddings
 echo ""
-read -r -p "Install embeddings support (fastembed)? [y/N]: " reply
+if [ -t 0 ]; then
+  read -r -p "Install embeddings support (fastembed)? [y/N]: " reply
+else
+  # Non-interactive (piped/CI) — default to skip
+  reply="n"
+fi
 echo ""
 if [[ "$reply" =~ ^[Yy]$ ]]; then
   "$PYTHON_BIN" -m pip install fastembed --quiet
