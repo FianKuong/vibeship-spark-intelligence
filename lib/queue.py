@@ -386,7 +386,10 @@ def quick_capture(event_type: EventType, session_id: str, data: Dict[str, Any],
                         f.write(line)
 
         # Best-effort rotation so the queue doesn't grow unbounded.
-        rotate_if_needed()
+        # Skip if we couldn't acquire the main lock — rotation is likely
+        # already in progress, and retrying would add latency.
+        if lock.acquired:
+            rotate_if_needed()
 
         return True
 
