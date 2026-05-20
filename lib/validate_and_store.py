@@ -189,11 +189,11 @@ def validate_and_store_insight(
 
         if verdict == RoastVerdict.PRIMITIVE:
             _record("roast_primitive")
-            return False
+            return _result(False)
 
         if verdict == RoastVerdict.DUPLICATE:
             _record("roast_duplicate")
-            return False
+            return _result(False)
 
         if verdict == RoastVerdict.NEEDS_WORK:
             # Use refined version if available, otherwise try original
