@@ -91,8 +91,7 @@ echo ""
 echo "Installing dependencies..."
 if [ -f "$SPARK_DIR/pyproject.toml" ]; then
   code=0
-  pip_install_editable "$SPARK_DIR"
-  code=$?
+  pip_install_editable "$SPARK_DIR" || code=$?
   if [ "$code" -ne 0 ]; then
     if [ "$code" -ne 10 ]; then
       exit "$code"
