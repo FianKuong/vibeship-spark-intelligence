@@ -11,7 +11,7 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Any
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from .signals import Outcome, OutcomeType
 
@@ -90,7 +90,10 @@ class OutcomeLinker:
 
         try:
             insight_time = datetime.fromisoformat(insight_timestamp)
-            now = datetime.now()
+            now = datetime.now(timezone.utc)
+            # Make naive timestamps UTC-aware for safe comparison
+            if insight_time.tzinfo is None:
+                insight_time = insight_time.replace(tzinfo=timezone.utc)
             age_minutes = (now - insight_time).total_seconds() / 60
 
             if age_minutes > self.max_recency_minutes:
