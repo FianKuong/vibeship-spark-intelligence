@@ -772,16 +772,40 @@ class _queue_lock:
         self.fd = None
         self.acquired = False
 
+    @staticmethod
+    def _holder_alive(lock_file: Path) -> bool:
+        """Check if the process that created the lock is still running."""
+        try:
+            pid_text = lock_file.read_text(encoding="ascii").strip()
+            if not pid_text:
+                return False
+            pid = int(pid_text)
+            if pid <= 0:
+                return False
+            os.kill(pid, 0)
+            return True
+        except (ValueError, ProcessLookupError, OSError):
+            return False
+
     def __enter__(self):
         self.lock_file.parent.mkdir(parents=True, exist_ok=True)
         start = time.time()
         while True:
             try:
                 self.fd = os.open(str(self.lock_file), os.O_CREAT | os.O_EXCL | os.O_RDWR)
+                # Write PID for stale lock detection
+                os.write(self.fd, str(os.getpid()).encode("ascii"))
                 self.acquired = True
                 return self
             except FileExistsError:
                 if time.time() - start >= self.timeout_s:
+                    # Before giving up, check if lock holder is still alive
+                    if not self._holder_alive(self.lock_file):
+                        try:
+                            self.lock_file.unlink()
+                        except FileNotFoundError:
+                            pass
+                        continue  # Retry after removing stale lock
                     return self  # self.acquired stays False
                 time.sleep(0.01)
             except Exception as e:
