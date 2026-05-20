@@ -257,9 +257,23 @@ def _load_pipeline_state() -> Dict:
 
 def _save_pipeline_state(state: Dict) -> None:
     PIPELINE_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    PIPELINE_STATE_FILE.write_text(
-        json.dumps(state, indent=2), encoding="utf-8",
+    # Atomic write to prevent corruption from crash during write
+    import tempfile
+    fd, tmp_path = tempfile.mkstemp(
+        prefix=".pipeline_state.", suffix=".tmp",
+        dir=str(PIPELINE_STATE_FILE.parent),
     )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(state, fh, indent=2)
+            fh.write("\n")
+        os.replace(tmp_path, str(PIPELINE_STATE_FILE))
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 def _save_pipeline_metrics(metrics: ProcessingMetrics) -> None:
